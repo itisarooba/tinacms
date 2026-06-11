@@ -7,18 +7,18 @@ import {
 import { Form, FormBuilder, FormStatus } from '@tinacms/toolkit';
 import type { TinaCMS } from '@tinacms/toolkit';
 import {
-  FormBreadcrumbs,
   FileHistoryProvider,
+  FormBreadcrumbs,
 } from '@toolkit/react-sidebar/components/sidebar-body';
 import React, { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { TinaAdminApi } from '../api';
 import { ErrorDialog } from '../components/ErrorDialog';
 import GetCMS from '../components/GetCMS';
 import GetCollection from '../components/GetCollection';
 import GetDocument from '../components/GetDocument';
 import { PageWrapper } from '../components/Page';
-import { useCollectionFolder } from './utils';
+import { parentFolder, useCollectionFolder } from './utils';
 
 const updateDocument = async (
   cms: TinaCMS,
@@ -103,7 +103,14 @@ const RenderForm = ({
   collection;
   mutationInfo;
 }) => {
+  const navigate = useNavigate();
+  const folder = useCollectionFolder();
   const [formIsPristine, setFormIsPristine] = useState(true);
+
+  const parent = folder.fullyQualifiedName ? parentFolder(folder) : folder;
+  const collectionListPath = `/collections/${collection.name}${
+    parent.fullyQualifiedName ? `/${parent.fullyQualifiedName}` : ''
+  }`;
   const schema: TinaSchema | undefined = cms.api.tina.schema;
 
   // the schema is being passed in from the frontend so we can use that
@@ -177,7 +184,11 @@ const RenderForm = ({
         <div className='w-full flex gap-1.5 justify-between items-center'>
           <FormBreadcrumbs
             className='w-[calc(100%-3rem)]'
-            rootBreadcrumbName={`${filename}.${collection.format}`}
+            rootBreadcrumbName={filename}
+            collectionCrumb={{
+              label: collection.label || collection.name,
+              onClick: () => navigate(collectionListPath),
+            }}
           />
           <FileHistoryProvider
             defaultBranchName={
