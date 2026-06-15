@@ -6,7 +6,7 @@
 
 [![Tina Demo](./.github/assets/homepage-demo-2.gif)](https://tina.io/)
 
-Tina is a headless content management system with support for **Markdown**, MDX, JSON, YAML, and more.
+Tina is a headless contents management system with support for **Markdown**, MDX, JSON, YAML, and more.
 
 It comes with a GraphQL API:
 
